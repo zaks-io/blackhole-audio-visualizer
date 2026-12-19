@@ -33,14 +33,6 @@ export function useProducerTween(config: ParameterConfig) {
     initParameter(config.path, storeValue);
   }, [config.path, initParameter, storeValue]);
 
-  // Keep local UI state in sync with store when not actively tweening.
-  useEffect(() => {
-    if (!paramState?.isTweening) {
-      setAnimatedValue(storeValue);
-      setAnimatedProgress(0);
-    }
-  }, [storeValue, paramState?.isTweening]);
-
   const handleTargetChange = useCallback(
     (value: number) => {
       setTargetValue(config.path, value);

@@ -34,8 +34,7 @@ export function useColorMode(): UseColorModeReturn {
 
   // Memoize to avoid creating new array on every render
   const allColors = useMemo(() => getAllColors(), []);
-  // Return offset from ref (stable, doesn't cause re-renders)
-  const paletteOffset = PALETTE_OFFSETS[paletteIdRef.current];
+  const paletteId = useVisualizationControls.getState().colorPalette;
 
   const setPalette = useCallback((newId: ColorPaletteId) => {
     paletteIdRef.current = newId;
@@ -83,8 +82,8 @@ export function useColorMode(): UseColorModeReturn {
   );
 
   return {
-    paletteId: paletteIdRef.current,
-    paletteOffset,
+    paletteId,
+    paletteOffset: PALETTE_OFFSETS[paletteId],
     allColors,
     setPalette,
     processBeat,

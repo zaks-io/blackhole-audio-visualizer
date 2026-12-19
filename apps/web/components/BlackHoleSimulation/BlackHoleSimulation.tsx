@@ -195,7 +195,7 @@ export function BlackHoleSimulation({
   } | null>(null);
 
   // Initialize immediately from current store so the compute pipeline never sees a 0-mass frame.
-  if (!blackHoleDataRef.current) {
+  if (blackHoleDataRef.current === null) {
     const initial = useVisualizationControls.getState();
     const initialCount = Math.max(1, Math.min(Math.ceil(initial.blackHoleCount), 4));
     const positions = [
@@ -255,7 +255,6 @@ export function BlackHoleSimulation({
   const orbitAngleRef = useRef(0); // Accumulated orbital angle (avoids jumps from speed changes)
 
   // Cached audio data object - updated in-place to avoid per-frame allocations
-  const scaledOnsetsRef = useRef(new Float32Array(36));
   const audioDataRef = useRef<{
     bandEnergies: Float32Array;
     bandOnsets: Float32Array;
@@ -267,7 +266,7 @@ export function BlackHoleSimulation({
     beatTimePulse: number;
   }>({
     bandEnergies: new Float32Array(36),
-    bandOnsets: scaledOnsetsRef.current,
+    bandOnsets: new Float32Array(36),
     bandCount: 0,
     spectrum: new Float32Array(256),
     hfcBoost: 0,
@@ -450,13 +449,12 @@ export function BlackHoleSimulation({
       }
 
       // Update cached audio data in-place (avoid per-frame object allocation)
-      const scaledOnsets = scaledOnsetsRef.current;
+      const scaledOnsets = audioDataRef.current.bandOnsets;
       for (let i = 0; i < analysis.bandOnsets.length; i++) {
         scaledOnsets[i] = Math.min(analysis.bandOnsets[i], 1.0) * audioGain;
       }
       const audioData = audioDataRef.current;
       audioData.bandEnergies = analysis.bandEnergies;
-      audioData.bandOnsets = scaledOnsets;
       audioData.bandCount = analysis.bandCount;
       audioData.spectrum = analysis.spectrum;
       audioData.hfcBoost = (hfcBoostRef.current * hfcVelocityBoost) / 0.3;

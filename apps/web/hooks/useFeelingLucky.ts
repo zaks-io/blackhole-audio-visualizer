@@ -174,7 +174,13 @@ export function useFeelingLucky(allPresets: Preset[], audioConnected: boolean) {
   const hasPresets = shuffledIds.length > 0;
 
   useEffect(() => {
-    syncAudioPlayback();
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) syncAudioPlayback();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [audioConnected, mode, hasPresets]);
 
   useEffect(() => {

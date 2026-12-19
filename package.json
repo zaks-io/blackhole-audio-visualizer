@@ -25,11 +25,11 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
-    "@vitest/coverage-v8": "^4.0.18",
+    "@vitest/coverage-v8": "^4.1.12",
     "husky": "^9.1.7",
-    "next": "16.1.0",
+    "next": "16.5.3",
     "prettier": "^3.7.4",
     "turbo": "^2",
-    "vitest": "^4.0.18"
+    "vitest": "^4.1.12"
   }
 }
