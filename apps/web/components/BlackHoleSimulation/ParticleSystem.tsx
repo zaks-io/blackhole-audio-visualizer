@@ -58,7 +58,11 @@ export function ParticleSystem({
 }: ParticleSystemProps) {
   // Debug: visualize position fractional components to detect quantization.
   // 0 = off, 1..3 = increasing scale. Toggle with 'd' key, or set URL param ?debugParticles=1
-  const [debugMode, setDebugMode] = useState(0);
+  const [debugMode, setDebugMode] = useState(() => {
+    if (typeof window === "undefined") return 0;
+    const enabled = new URLSearchParams(window.location.search).get("debugParticles");
+    return enabled && enabled !== "0" ? 1 : 0;
+  });
 
   // Read texture size only on mount - changing it requires full rebuild
   const textureSize = useVisualizationControls.getState().textureSize || DEFAULT_TEXTURE_SIZE;
@@ -121,7 +125,6 @@ export function ParticleSystem({
   const denseGuardValueRef = useRef(0);
   const denseGuardLowFramesRef = useRef(0);
   const denseGuardHighFramesRef = useRef(0);
-  const prevFirstColorRef = useRef<string>(allColors[0]);
   const emptyOnsetsRef = useRef<Float32Array>(new Float32Array(36));
   const prevControlsRef = useRef<{
     paletteOffset: number;
@@ -158,21 +161,10 @@ export function ParticleSystem({
   const prevDisabledEmitterCountRef = useRef<number>(-1);
   const prevDisabledIscoRadiusRef = useRef<number | null>(null);
   const prevResolutionScaleRef = useRef<number>(resolutionScale);
-  const prevDebugModeRef = useRef<number>(debugMode);
+  const prevDebugModeRef = useRef<number>(0);
 
   useEffect(() => {
-    // Initialize from URL param
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const enabled = params.get("debugParticles");
-      if (enabled && enabled !== "0") setDebugMode(1);
-
-      // Only enable 'd' shortcut when debug param is present
-      if (!params.has("debug")) return;
-    } catch {
-      // Ignore (non-browser env)
-      return;
-    }
+    if (!new URLSearchParams(window.location.search).has("debug")) return;
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() !== "d") return;
@@ -301,7 +293,6 @@ export function ParticleSystem({
 
   // Create color array for shader (all palettes)
   const colorLUT = useMemo(() => {
-    // Keep this stable; update the underlying data when the palette changes.
     const size = allColors.length;
     // Use byte texture to reduce upload cost and avoid float-texture compatibility issues in the render path.
     const data = new Uint8Array(size * 4);
@@ -321,17 +312,17 @@ export function ParticleSystem({
     tex.wrapS = THREE.ClampToEdgeWrapping;
     tex.wrapT = THREE.ClampToEdgeWrapping;
 
-    return { tex, data, size, tmp };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    return { tex, size };
+  }, [allColors]);
+
+  useEffect(() => () => colorLUT.tex.dispose(), [colorLUT]);
 
   useEffect(() => {
     return () => {
-      colorLUT.tex.dispose();
       quadGeometry.dispose();
       densityGeometry.dispose();
     };
-  }, [colorLUT, quadGeometry, densityGeometry]);
+  }, [quadGeometry, densityGeometry]);
 
   useEffect(() => {
     const timer = new GpuTimerQuery();
@@ -611,25 +602,6 @@ export function ParticleSystem({
         if (prevR.iscoRadius !== iscoRadius) {
           prevR.iscoRadius = iscoRadius;
           materialRef.current.uniforms.uISCORadius.value = iscoRadius;
-        }
-      }
-
-      // Only update LUT if palette actually changed (check first color)
-      const firstColor = allColors[0];
-      if (prevFirstColorRef.current !== firstColor) {
-        prevFirstColorRef.current = firstColor;
-
-        // Update in-place to avoid reallocations / uniform array churn.
-        const size = colorLUT.size;
-        if (allColors.length === size) {
-          for (let i = 0; i < size; i++) {
-            colorLUT.tmp.set(allColors[i]);
-            colorLUT.data[i * 4 + 0] = Math.max(0, Math.min(255, Math.round(colorLUT.tmp.r * 255)));
-            colorLUT.data[i * 4 + 1] = Math.max(0, Math.min(255, Math.round(colorLUT.tmp.g * 255)));
-            colorLUT.data[i * 4 + 2] = Math.max(0, Math.min(255, Math.round(colorLUT.tmp.b * 255)));
-            colorLUT.data[i * 4 + 3] = 255;
-          }
-          colorLUT.tex.needsUpdate = true;
         }
       }
     }
