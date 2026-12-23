@@ -12,15 +12,15 @@
     "package:win": "bun run compile && electron-builder -c electron-builder.config.js --win"
   },
   "dependencies": {
-    "electron-audio-loopback": "^1.0.6"
+    "electron-audio-loopback": "1.0.6"
   },
   "devDependencies": {
-    "@types/electron": "^1.6.12",
-    "concurrently": "^9.2.1",
-    "cross-env": "^10.1.0",
-    "electron": "^38.7.2",
+    "@types/electron": "1.6.12",
+    "concurrently": "9.2.5",
+    "cross-env": "10.1.0",
+    "electron": "38.8.6",
     "electron-builder": "26.18.1",
-    "typescript": "^5",
-    "wait-on": "^9.0.3"
+    "typescript": "5.9.3",
+    "wait-on": "9.5.1"
   }
 }
