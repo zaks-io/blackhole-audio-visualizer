@@ -7,7 +7,9 @@ const product = "Blackhole Audio Visualizer";
 const executable =
   process.platform === "darwin"
     ? path.resolve(`release/mac-${process.arch}/${product}.app/Contents/MacOS/${product}`)
-    : path.resolve(`release/win-unpacked/${product}.exe`);
+    : process.platform === "linux"
+      ? path.resolve("release/linux-unpacked/@blackholedesktop")
+      : path.resolve(`release/win-unpacked/${product}.exe`);
 
 test("packaged app plays and saves presets, playlists, and video offline", async ({}, testInfo) => {
   await access(executable);
@@ -15,10 +17,19 @@ test("packaged app plays and saves presets, playlists, and video offline", async
   const environment = { ...process.env };
   // Coding-agent hosts can export this for their own Electron Node subprocesses.
   delete environment.ELECTRON_RUN_AS_NODE;
+  const linuxGlArgs =
+    process.platform === "linux"
+      ? [
+          "--use-gl=angle",
+          "--use-angle=vulkan",
+          "--enable-features=Vulkan",
+          "--ignore-gpu-blocklist",
+        ]
+      : [];
   const app = await electron.launch({
     env: environment,
     executablePath: executable,
-    args: [`--user-data-dir=${profile}`],
+    args: [`--user-data-dir=${profile}`, ...linuxGlArgs],
     offline: true,
   });
   try {
@@ -43,8 +54,13 @@ test("packaged app plays and saves presets, playlists, and video offline", async
         return output.stream;
       };
     });
+    await expect(page).toHaveURL("app://./app.html");
+    expect(await page.evaluate(() => navigator.onLine)).toBe(false);
     await page.reload();
     await expect(page).toHaveURL("app://./app.html");
+    // Chromium 148+ resets renderer navigator.onLine across custom-protocol reloads even while network emulation stays offline.
+    await app.context().setOffline(false);
+    await app.context().setOffline(true);
     expect(await page.evaluate(() => navigator.onLine)).toBe(false);
     await expect(page.locator("canvas")).toBeVisible();
     const guide = page.getByRole("dialog", { name: "Getting Started" });
@@ -89,7 +105,9 @@ test("packaged app plays and saves presets, playlists, and video offline", async
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByRole("button", { name: "Start Recording", exact: true }).click();
     await expect(page.getByRole("button", { name: /^Recording / })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Recording 0:01", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /^Recording (?!0:0[01]$)\d+:\d{2}$/ })
+    ).toBeVisible();
     const directory = testInfo.outputPath("recording");
     await mkdir(directory, { recursive: true });
     // Choose the destination through Electron's native download API during the test.
