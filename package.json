@@ -1,7 +1,7 @@
 {
   "name": "blackhole-audio-visualizer",
   "private": true,
-  "packageManager": "bun@1.3.5",
+  "packageManager": "bun@1.5.0",
   "workspaces": [
     "apps/*",
     "packages/*"
