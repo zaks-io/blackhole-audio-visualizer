@@ -15,10 +15,10 @@
     "electron-audio-loopback": "1.0.6"
   },
   "devDependencies": {
-    "@types/electron": "1.6.12",
+    "@types/node": "24.19.5",
     "concurrently": "9.2.5",
     "cross-env": "10.1.0",
-    "electron": "38.8.6",
+    "electron": "45.8.2",
     "electron-builder": "26.18.1",
     "typescript": "5.9.3",
     "wait-on": "9.5.1"
