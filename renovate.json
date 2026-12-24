@@ -1,8 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "github>zaks-io/.github//presets/renovate/v1/automerge#b0ec436bd3b7bd1db09e5ebdb15fbbb52b388bbe"
+    "github>zaks-io/.github//presets/renovate/v1/automerge#0a5a6ad1496b08ca691886e4b9f9a2550d49cd13"
   ],
+  "lockFileMaintenance": {
+    "automerge": false
+  },
   "packageRules": [
     {
       "matchManagers": ["github-actions"],
@@ -13,6 +16,12 @@
       "matchPackageNames": ["bun", "node"],
       "matchUpdateTypes": ["minor", "patch", "pin", "digest", "pinDigest"],
       "automerge": true
+    },
+    {
+      "matchPackageNames": ["electron", "electron-builder"],
+      "groupName": null,
+      "automerge": false,
+      "dependencyDashboardApproval": true
     }
   ]
 }
