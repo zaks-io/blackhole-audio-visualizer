@@ -31,5 +31,11 @@
     "prettier": "3.10.3",
     "turbo": "2.11.17",
     "vitest": "4.1.12"
+  },
+  "overrides": {
+    "app-builder-lib>tar": "8.1.12",
+    "app-builder-lib>semver": "7.8.6",
+    "@electron/rebuild>node-gyp": "13.2.0",
+    "node-gyp>tar": "8.1.12"
   }
 }
